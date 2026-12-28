@@ -1,3 +1,23 @@
 lessons/
 docs/
 reference/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Secrets
+.env
+
+# Data that code can recreate
+/data/
+/truth/
+*.duckdb
+*.duckdb.wal
+
+# dbt output
+target/
+dbt_packages/
+logs/
+.user.yml
