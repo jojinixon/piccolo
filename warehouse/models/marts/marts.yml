@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: One row per customer.
+    config: {contract: {enforced: true}}
+    columns:
+      - {name: customer_id, data_type: integer, data_tests: [unique, not_null]}
+      - {name: customer_name, data_type: varchar}
+      - {name: email, data_type: varchar}
+      - {name: city, data_type: varchar}
+      - {name: created_at, data_type: timestamp}
+
+  - name: dim_products
+    description: One row per product.
+    config: {contract: {enforced: true}}
+    columns:
+      - {name: product_id, data_type: integer, data_tests: [unique, not_null]}
+      - {name: product_name, data_type: varchar}
+      - {name: category, data_type: varchar}
+      - {name: unit_price, data_type: "decimal(12,2)", data_tests: [not_null]}
+
+  - name: fct_orders
+    description: >
+      One row per order. gross_amount is the sum of quantity times unit price.
+      paid_amount is the sum of payments. revenue is paid_amount, or 0 if cancelled.
+    config: {contract: {enforced: true}}
+    columns:
+      - {name: order_id, data_type: integer, data_tests: [unique, not_null]}
+      - name: customer_id
+        data_type: integer
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_customers'), field: customer_id}}
+      - {name: order_date, data_type: date, data_tests: [not_null]}
+      - {name: status, data_type: varchar}
+      - {name: item_count, data_type: integer}
+      - {name: gross_amount, data_type: "decimal(14,2)", data_tests: [not_null]}
+      - {name: paid_amount, data_type: "decimal(14,2)", data_tests: [not_null]}
+      - {name: revenue, data_type: "decimal(14,2)", data_tests: [not_null]}
+
+  - name: fct_daily_revenue
+    description: One row per order date. order_count includes cancelled orders.
+    config: {contract: {enforced: true}}
+    columns:
+      - {name: order_date, data_type: date, data_tests: [unique, not_null]}
+      - {name: order_count, data_type: integer}
+      - {name: revenue, data_type: "decimal(14,2)", data_tests: [not_null]}
+
+  - name: mart_customer_ltv
+    description: >
+      One row per customer. order_count and the first and last order times
+      include cancelled orders.
+    config: {contract: {enforced: true}}
+    columns:
+      - name: customer_id
+        data_type: integer
+        data_tests:
+          - unique
+          - not_null
+          - relationships: {arguments: {to: ref('dim_customers'), field: customer_id}}
+      - {name: customer_name, data_type: varchar}
+      - {name: order_count, data_type: integer}
+      - {name: lifetime_revenue, data_type: "decimal(14,2)", data_tests: [not_null]}
+      - {name: first_order_at, data_type: timestamp}
+      - {name: last_order_at, data_type: timestamp}

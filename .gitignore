@@ -21,3 +21,6 @@ target/
 dbt_packages/
 logs/
 .user.yml
+
+#md
+CLAUDE.md

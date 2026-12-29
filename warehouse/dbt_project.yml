@@ -1,0 +1,15 @@
+name: piccolo
+version: "1.0.0"
+profile: piccolo
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+
+models:
+  piccolo:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
